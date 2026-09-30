@@ -19,4 +19,10 @@ public class Employe {
 
     @Enumerated(EnumType.STRING)
     private RoleEmploye role;
+
+    // Étape 16 : côté "plusieurs" de Agence -> Employe (porte la clé agence_id).
+    // Pas de cascade : supprimer une agence ne supprime pas ses employés.
+    @ManyToOne
+    @JoinColumn(name = "agence_id")
+    private Agence agence;
 }

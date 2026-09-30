@@ -1,13 +1,15 @@
 package tn.esprit.autoloc.autoloc.domain;
+
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "vehicule")
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "uk_vehicule_immatriculation",
+        columnNames = "immatriculation"))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,21 +21,36 @@ public class Vehicule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String marque;
-
-    @Column(nullable = false)
-    private String modele;
-
     private String immatriculation;
+    private String marque;
+    private String modele;
+    private Integer annee;
 
-    private int annee;
-
-    private double tarifJournalier;
+    @Enumerated(EnumType.STRING)
+    private CategorieVehicule categorie;
 
     @Enumerated(EnumType.STRING)
     private StatutVehicule statut;
 
-    @Enumerated(EnumType.STRING)
-    private CategorieVehicule categorie;
+    private double tarifJournalier;
+
+    // Plusieurs véhicules -> une agence (porte la clé étrangère agence_id)
+    @ManyToOne
+    @JoinColumn(name = "agence_id")
+    private Agence agence;
+
+    // Étape 16 : chargement du véhicule sans ses réservations (LAZY),
+    // suppression du véhicule = suppression de ses réservations (REMOVE)
+    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    @Builder.Default
+    private List<Reservation> reservations = new ArrayList<>();
+
+    // Étape 21 : ManyToMany, chargements et suppressions non liés
+    // (LAZY par défaut, pas de cascade). Crée la table vehicule_equipement.
+    @ManyToMany
+    @JoinTable(name = "vehicule_equipement",
+            joinColumns = @JoinColumn(name = "vehicule_id"),
+            inverseJoinColumns = @JoinColumn(name = "equipement_id"))
+    @Builder.Default
+    private List<Equipement> equipements = new ArrayList<>();
 }
