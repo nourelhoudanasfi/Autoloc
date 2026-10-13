@@ -23,13 +23,17 @@ public class Contrat {
     private BigDecimal montantTotal;
     private boolean valide;
 
-    // Étape 18 : le chargement du contrat charge ses paiements (EAGER).
-    // La clé contrat_id est dans la table paiement.
-    @OneToMany(mappedBy = "contrat", fetch = FetchType.EAGER)
+    // Le chargement du contrat charge ses paiements (EAGER),
+    // la suppression du contrat supprime ses paiements (ALL)
+    @OneToMany(mappedBy = "contrat", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<Paiement> paiements = new ArrayList<>();
 
-    // Étape 20 : la clé contrat_id est dans la table reservation,
-    // donc ce côté est l'inverse (mappedBy).
+    // La clé contrat_id est dans la table reservation : ce côté est l'inverse
     @OneToOne(mappedBy = "contrat")
     private Reservation reservation;
+
+    public void addPaiement(Paiement p) {
+        paiements.add(p);
+        p.setContrat(this);
+    }
 }

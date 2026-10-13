@@ -23,8 +23,7 @@ public class Paiement {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
-    // Étape 18 : côté "plusieurs" de Contrat -> Paiement (porte la clé contrat_id)
+    // Étape 18 : côté "plusieurs" de Contrat -> Paiement
     @ManyToOne
-    @JoinColumn(name = "contrat_id")
     private Contrat contrat;
 }

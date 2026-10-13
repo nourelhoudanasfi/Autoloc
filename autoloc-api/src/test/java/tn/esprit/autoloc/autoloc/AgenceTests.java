@@ -3,75 +3,69 @@ package tn.esprit.autoloc.autoloc;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.autoloc.autoloc.domain.Agence;
-import tn.esprit.autoloc.autoloc.domain.CategorieVehicule;
-import tn.esprit.autoloc.autoloc.domain.StatutVehicule;
-import tn.esprit.autoloc.autoloc.domain.Vehicule;
+import org.springframework.data.repository.CrudRepository;
+import tn.esprit.autoloc.autoloc.domain.*;
 
-import java.util.List;
+import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 @SpringBootTest
-public class AgenceTests {
+class AgenceRepositoryTest {
 
     @Autowired
-    private AgenceRepositoryMock agenceRepository;
+    AgenceRepositoryMock agenceRepository;
 
     @Test
-    public void addAgence() {
-        Agence agence = new Agence();
-        agence.setNom("Agence ariana");
-        agence.setAdresse("1 Rue Hedi");
-        agence.setTelephone("71585874");
-        agence.setVille("Tunis");
+    void addAgence() {
+        Agence agence = Agence.builder()
+                .nom("AutoLoc Tunis Centre")
+                .ville("Tunis")
+                .adresse("12 Avenue Habib Bourguiba")
+                .telephone("71000000")
+                .build();
 
         Vehicule v1 = Vehicule.builder()
-                .categorie(CategorieVehicule.SUV)
-                .immatriculation("785414TU96")
-                .marque("Isuzu")
-                .modele("DMax")
-                .statut(StatutVehicule.EN_MAINTENANCE)
-                .tarifJournalier(100)
-                .agence(agence)
+                .immatriculation("123 TUN 4567")
+                .marque("Renault")
+                .modele("Clio")
+                .categorie(CategorieVehicule.CITADINE)
+                .tarifJournalier(new BigDecimal("80.00"))
+                .statut(StatutVehicule.DISPONIBLE)
                 .build();
 
         Vehicule v2 = Vehicule.builder()
-                .categorie(CategorieVehicule.UTILITAIRE)
-                .immatriculation("785414TU95")
-                .marque("Toyota")
-                .modele("Yaris")
+                .immatriculation("234 TUN 8901")
+                .marque("Peugeot")
+                .modele("3008")
+                .categorie(CategorieVehicule.SUV)
+                .tarifJournalier(new BigDecimal("150.00"))
                 .statut(StatutVehicule.DISPONIBLE)
-                .tarifJournalier(80)
-                .agence(agence)
                 .build();
 
-        agence.getVehicules().add(v1);
-        agence.getVehicules().add(v2);
+        agence.addVehicule(v1);
+        agence.addVehicule(v2);
 
         agenceRepository.save(agence);
     }
 
     @Test
-    @Transactional
-    public void loadAgence() {
-        List<Agence> agences = agenceRepository.findAll();
-
+    void loadAgence() {
         StringBuilder sb = new StringBuilder("\n");
-        for (Agence a : agences) {
-            sb.append(a.getId()).append(" | ").append(a.getNom()).append("\n");
-            sb.append("Vehicules Count : ").append(a.getVehicules().size()).append("\n");
+        for (Agence a : agenceRepository.findAll()) {
+            sb.append("Agence id=").append(a.getId())
+                    .append(", nom=").append(a.getNom())
+                    .append(", nb vehicules=").append(a.getVehicules().size())
+                    .append("\n");
             for (Vehicule v : a.getVehicules()) {
-                sb.append("=== ").append(v.getId()).append("|")
-                        .append(v.getImmatriculation()).append("\n");
+                sb.append("   Vehicule id=").append(v.getId())
+                        .append(", immatriculation=").append(v.getImmatriculation())
+                        .append("\n");
             }
         }
-
-        fail(sb.toString());
+        fail(sb.toString()); // assertion qui échoue toujours, pour afficher le résultat
     }
 }
 
-interface AgenceRepositoryMock extends JpaRepository<Agence, Long> {
+interface AgenceRepositoryMock extends CrudRepository<Agence, Long> {
 }

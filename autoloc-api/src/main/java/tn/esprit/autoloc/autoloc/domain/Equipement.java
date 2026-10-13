@@ -3,14 +3,15 @@ package tn.esprit.autoloc.autoloc.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Equipement {
 
     @Id
@@ -19,9 +20,8 @@ public class Equipement {
 
     private String libelle;
 
-    // Étape 21 : côté inverse du ManyToMany (la table de jointure
-    // vehicule_equipement est définie dans Vehicule).
-    // LAZY par défaut, pas de cascade : chargements et suppressions non liés.
+    // Côté inverse : pas de cascade
     @ManyToMany(mappedBy = "equipements")
-    private List<Vehicule> vehicules = new ArrayList<>();
+    @Builder.Default
+    private Set<Vehicule> vehicules = new HashSet<>();
 }

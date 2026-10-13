@@ -20,8 +20,7 @@ public class Maintenance {
     private LocalDate dateFin;
     private String description;
 
-    // Étape 19 : une maintenance concerne un véhicule (porte la clé vehicule_id)
-    @ManyToOne
-    @JoinColumn(name = "vehicule_id")
+    // Une maintenance concerne un véhicule
+    @ManyToOne(cascade = CascadeType.PERSIST)
     private Vehicule vehicule;
 }

@@ -22,18 +22,15 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private StatutReservation statut;
 
-    // Étape 16 : côté "plusieurs" de Vehicule -> Reservation (porte vehicule_id)
+    // Étape 16 : côté "plusieurs" de Vehicule -> Reservation
     @ManyToOne
-    @JoinColumn(name = "vehicule_id")
     private Vehicule vehicule;
 
-    // Étape 16 : côté "plusieurs" de Client -> Reservation (porte client_id)
+    // Étape 16 : côté "plusieurs" de Client -> Reservation
     @ManyToOne
-    @JoinColumn(name = "client_id")
     private Client client;
 
-    // Étape 20 : la clé contrat_id est dans la table reservation
+    // Étape 20 : la clé est dans la table reservation (côté propriétaire)
     @OneToOne
-    @JoinColumn(name = "contrat_id")
     private Contrat contrat;
 }

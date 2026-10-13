@@ -3,13 +3,13 @@ package tn.esprit.autoloc.autoloc.domain;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(
-        name = "uk_vehicule_immatriculation",
-        columnNames = "immatriculation"))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,36 +21,35 @@ public class Vehicule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = 20)
     private String immatriculation;
+
     private String marque;
     private String modele;
-    private Integer annee;
 
     @Enumerated(EnumType.STRING)
     private CategorieVehicule categorie;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal tarifJournalier;
+
     @Enumerated(EnumType.STRING)
     private StatutVehicule statut;
 
-    private double tarifJournalier;
-
-    // Plusieurs véhicules -> une agence (porte la clé étrangère agence_id)
-    @ManyToOne
-    @JoinColumn(name = "agence_id")
+    // Le véhicule peut exister sans agence
+    @ManyToOne(fetch = FetchType.LAZY)
     private Agence agence;
 
-    // Étape 16 : chargement du véhicule sans ses réservations (LAZY),
-    // suppression du véhicule = suppression de ses réservations (REMOVE)
-    @OneToMany(mappedBy = "vehicule", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
+    // Chargement non lié, suppression liée
+    @OneToMany(mappedBy = "vehicule", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Reservation> reservations = new ArrayList<>();
 
-    // Étape 21 : ManyToMany, chargements et suppressions non liés
-    // (LAZY par défaut, pas de cascade). Crée la table vehicule_equipement.
+    // ManyToMany : côté propriétaire, pas de cascade
     @ManyToMany
-    @JoinTable(name = "vehicule_equipement",
+    @JoinTable(name = "vehicule_equipements",
             joinColumns = @JoinColumn(name = "vehicule_id"),
             inverseJoinColumns = @JoinColumn(name = "equipement_id"))
     @Builder.Default
-    private List<Equipement> equipements = new ArrayList<>();
+    private Set<Equipement> equipements = new HashSet<>();
 }
