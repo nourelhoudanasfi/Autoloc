@@ -8,26 +8,30 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
 import tn.esprit.autoloc.autoloc.domain.*;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.autoloc.service.IAgenceService;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @SpringBootTest
 class AgenceRepositoryTest {
 
-    // Étape 2 : attribut renommé
     @Autowired
     AgenceRepositoryMock basicAgenceRepository;
 
-    // Étape 3 : nouvel attribut de type JpaRepository
     @Autowired
     IAgenceRepository fullAgenceRepository;
 
-    // Étapes 4, 5, 6 : paramètre repository, suffixe, méthode privée sans @Test
+    // Étape 12 (atelier 5) : service injecté par son interface
+    @Autowired
+    IAgenceService agenceService;
+
     private void addAgence(CrudRepository<Agence, Long> repository) {
         int suffixe = Math.abs((int) System.currentTimeMillis());
 
@@ -62,7 +66,6 @@ class AgenceRepositoryTest {
         repository.save(agence);
     }
 
-    // Étape 7
     @Test
     void basicAddAgence() {
         addAgence(basicAgenceRepository);
@@ -73,7 +76,6 @@ class AgenceRepositoryTest {
         addAgence(fullAgenceRepository);
     }
 
-    // Étape 10
     private void loadAgence(CrudRepository<Agence, Long> repository, String typeDepot) {
         StringBuilder sb = new StringBuilder("\n");
         sb.append("Type de dépôt : ").append(typeDepot).append("\n");
@@ -88,7 +90,7 @@ class AgenceRepositoryTest {
                         .append("\n");
             }
         }
-        fail(sb.toString()); // assertion qui échoue toujours, pour afficher le résultat
+        fail(sb.toString());
     }
 
     @Test
@@ -101,7 +103,6 @@ class AgenceRepositoryTest {
         loadAgence(fullAgenceRepository, "JpaRepository (full)");
     }
 
-    // Étapes 11 à 14 : agences triées par id décroissant
     @Test
     void loadSortedAgences() {
         StringBuilder sb = new StringBuilder("\n");
@@ -117,8 +118,7 @@ class AgenceRepositoryTest {
         fail(sb.toString());
     }
 
-    // Étapes 15 à 18 : tri par id décroissant + pagination par lot de 2
-    // (le code dupliqué avec loadSortedAgences est volontaire)
+    // Le code dupliqué avec loadSortedAgences est volontaire
     @Test
     void loadPagedAgences() {
         StringBuilder sb = new StringBuilder("\n");
@@ -137,7 +137,24 @@ class AgenceRepositoryTest {
 
         fail(sb.toString());
     }
+
+    // Étape 13 (atelier 5) : test de la création via le service
+    @Test
+    void createAgence() {
+        Agence agence = Agence.builder()
+                .nom("Agence Service")
+                .ville("Tunis")
+                .adresse("5 Avenue Habib Bourguiba")
+                .telephone("71000001")
+                .build();   // id non renseigné, sinon IllegalArgumentException
+
+        Agence saved = agenceService.create(agence);
+
+        assertNotNull(saved.getId());
+    }
 }
 
+// Étape 11 (atelier 5) : annotation de bean la plus appropriée pour un dépôt
+@Repository
 interface AgenceRepositoryMock extends CrudRepository<Agence, Long> {
 }
