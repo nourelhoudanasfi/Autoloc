@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +22,8 @@ public class Equipement {
     private String libelle;
 
     // Côté inverse : pas de cascade
+    // @JsonIgnore : évite la boucle JSON Equipement <-> Vehicule
+    @JsonIgnore
     @ManyToMany(mappedBy = "equipements")
     @Builder.Default
     private Set<Vehicule> vehicules = new HashSet<>();

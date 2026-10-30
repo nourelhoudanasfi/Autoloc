@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,10 +39,14 @@ public class Vehicule {
     private StatutVehicule statut;
 
     // Le véhicule peut exister sans agence
+    // Les propriétés Hibernate du proxy LAZY sont ignorées pour éviter une erreur 500
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Agence agence;
 
     // Chargement non lié, suppression liée
+    // @JsonIgnore : évite la boucle JSON Vehicule <-> Reservation
+    @JsonIgnore
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Reservation> reservations = new ArrayList<>();

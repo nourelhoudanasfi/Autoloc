@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,7 +24,7 @@ public class Paiement {
     @Enumerated(EnumType.STRING)
     private ModePaiement modePaiement;
 
-    // Étape 18 : côté "plusieurs" de Contrat -> Paiement
+    @JsonIgnore
     @ManyToOne
     private Contrat contrat;
 }

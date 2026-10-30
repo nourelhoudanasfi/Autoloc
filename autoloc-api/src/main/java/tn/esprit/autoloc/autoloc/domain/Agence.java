@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,12 +24,12 @@ public class Agence {
     private String adresse;
     private String telephone;
 
-    // Le chargement de l'agence charge ses véhicules
+    @JsonIgnore
     @OneToMany(mappedBy = "agence", cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
     @Builder.Default
     private List<Vehicule> vehicules = new ArrayList<>();
 
-    // Chargement et suppression non liés aux employés (pas de cascade)
+    @JsonIgnore
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Employe> employes = new ArrayList<>();
