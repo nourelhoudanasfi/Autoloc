@@ -2,14 +2,22 @@ package tn.esprit.autoloc.autoloc.service;
 
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autoloc.Utils;
+import tn.esprit.autoloc.autoloc.calcul.OffreStrategy;          // <- ajouté
+import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.autoloc.repository.IVehiculeRepository;
+
+import java.util.Map;                                            // <- ajouté
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
-    public VehiculeServiceImpl(IVehiculeRepository repository) {
+    private final Map<String, OffreStrategy> strategies;         // <- ajouté
+
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               Map<String, OffreStrategy> strategies) {   // <- paramètre ajouté
         super(repository);
+        this.strategies = strategies;                            // <- ajouté
     }
 
     @Override
@@ -46,5 +54,16 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     @Override
     public boolean hasVehicules(Long id) {
         return false;
+    }
+
+    @Override
+    public double calculTarif(Vehicule vehicule, int jours) {
+        return vehicule.getTarifJournalier().doubleValue() * jours;
+    }
+
+    @Override
+    public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
+        return strategies.get(offre.name())
+                .calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);   // <- remplacé
     }
 }

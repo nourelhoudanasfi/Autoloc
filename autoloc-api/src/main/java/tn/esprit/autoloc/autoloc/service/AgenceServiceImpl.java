@@ -3,15 +3,24 @@ package tn.esprit.autoloc.autoloc.service;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autoloc.Utils;
+import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autoloc.domain.Agence;
+import tn.esprit.autoloc.autoloc.io.ConsoleReport;            // <- ajouté
+import tn.esprit.autoloc.autoloc.io.ReportWriter;             // <- ajouté
+import tn.esprit.autoloc.autoloc.io.ReportWriterFactory;      // <- ajouté
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
 
 @Service
 @Primary
-public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService {
+@ConsoleReport                                                // <- ajouté
+public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
+        implements IAgenceService, ISimulationService {
 
-    public AgenceServiceImpl(IAgenceRepository repository) {
+    private final IVehiculeService vehiculeService;
+
+    public AgenceServiceImpl(IAgenceRepository repository, IVehiculeService vehiculeService) {
         super(repository);
+        this.vehiculeService = vehiculeService;
     }
 
     @Override
@@ -43,6 +52,29 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
 
     @Override
     public boolean hasVehicules(Long id) {
-        return !findById(id).getVehicules().isEmpty();
+        return findById(id).getVehicules().size() > 0;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        findById(id).getVehicules().forEach(v -> v.setAgence(null));
+        super.deleteById(id);
+    }
+
+    // Étape 14 : simulation avec ReportWriter (Factory + Decorator)
+    @Override
+    public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
+        ReportWriter writer = ReportWriterFactory.create(getClass());
+
+        writer.writeHeader("Id : " + agence.getId() + ", Nom : " + agence.getNom()
+                + ", Tél : " + agence.getTelephone() + "\n");
+
+        double total = 0.0;
+        for (var v : agence.getVehicules()) {
+            total += vehiculeService.calculTarif(v, nbJours, offre);
+        }
+
+        writer.writeTotal(total);
+        return writer.getReport();
     }
 }
