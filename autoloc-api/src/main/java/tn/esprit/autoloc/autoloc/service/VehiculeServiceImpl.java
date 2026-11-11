@@ -1,23 +1,32 @@
 package tn.esprit.autoloc.autoloc.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autoloc.Utils;
-import tn.esprit.autoloc.autoloc.calcul.OffreStrategy;          // <- ajouté
+import tn.esprit.autoloc.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.autoloc.repository.IVehiculeRepository;
 
-import java.util.Map;                                            // <- ajouté
+import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
-    private final Map<String, OffreStrategy> strategies;         // <- ajouté
+    private final Map<String, OffreStrategy> strategies;
+    private final IAgenceRepository agenceRepository;
+    private final IEquipementRepository equipementRepository;
 
     public VehiculeServiceImpl(IVehiculeRepository repository,
-                               Map<String, OffreStrategy> strategies) {   // <- paramètre ajouté
+                               Map<String, OffreStrategy> strategies,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository) {
         super(repository);
-        this.strategies = strategies;                            // <- ajouté
+        this.strategies = strategies;
+        this.agenceRepository = agenceRepository;
+        this.equipementRepository = equipementRepository;
     }
 
     @Override
@@ -64,6 +73,35 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     @Override
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
         return strategies.get(offre.name())
-                .calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);   // <- remplacé
+                .calculer(vehicule.getTarifJournalier().doubleValue(), nbJours);
+    }
+
+    @Override
+    public Vehicule desaffecte(Long id) {
+        var vehicule = findById(id);
+
+        vehicule.setAgence(null);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    public Vehicule affecte(Long vehiculeId, Long agenceId) {
+        var vehicule = findById(vehiculeId);
+        var agence = agenceRepository.findById(agenceId)
+                .orElseThrow(() -> new RuntimeException("Agence introuvable avec l'identifiant " + agenceId));
+
+        vehicule.setAgence(agence);
+        return repository.save(vehicule);
+    }
+
+    @Override
+    @Transactional
+    public Vehicule affecteEquipement(Long vehiculeId, Long equipementId) {
+        var vehicule = findById(vehiculeId);
+        var equipement = equipementRepository.findById(equipementId)
+                .orElseThrow(() -> new RuntimeException("Equipement introuvable avec l'identifiant " + equipementId));
+
+        vehicule.getEquipements().add(equipement);
+        return repository.save(vehicule);
     }
 }

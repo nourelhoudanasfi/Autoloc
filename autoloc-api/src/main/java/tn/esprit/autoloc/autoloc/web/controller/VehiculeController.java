@@ -72,4 +72,22 @@ public class VehiculeController {
     public void delete(@PathVariable("vehicule-id") Long id) {
         vehiculeService.deleteById(id);
     }
+    @Operation(summary = "Désaffecter un véhicule")
+    @PutMapping("/desaffecte/{id}")
+    public Vehicule desaffecte(@PathVariable Long id) {
+        return vehiculeService.desaffecte(id);
+    }
+    @Operation(summary = "Affecter une agence à un véhicule")
+    @PutMapping("/affecte/{vehicule-id}/{agence-id}")
+    public Vehicule affecte(@PathVariable("vehicule-id") Long vehiculeId,
+                            @PathVariable("agence-id") Long agenceId) {
+        return vehiculeService.affecte(vehiculeId, agenceId);
+    }
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @PutMapping("/affecte-equipement/{vehicule-id}/{equipement-id}")
+    public Vehicule affecteEquipement(@PathVariable("vehicule-id") Long vehiculeId,
+                                      @PathVariable("equipement-id") Long equipementId) {
+        return vehiculeService.affecteEquipement(vehiculeId, equipementId);
+    }
 }
+

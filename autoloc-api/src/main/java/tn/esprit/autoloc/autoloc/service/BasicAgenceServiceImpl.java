@@ -3,7 +3,6 @@ package tn.esprit.autoloc.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autoloc.Utils;
-import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autoloc.domain.Agence;
 import tn.esprit.autoloc.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
@@ -78,4 +77,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return !findById(id).getVehicules().isEmpty();
     }
 
+    // Partie II, étape 12 : non supporté dans l'implémentation basique
+    @Override
+    public Agence ajouterEmployes(Long id, Agence agence) {
+        throw new UnsupportedOperationException("Non supporté");
     }
+}

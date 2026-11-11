@@ -20,8 +20,19 @@ public class Employe {
     @Enumerated(EnumType.STRING)
     private RoleEmploye role;
 
-    // Étape 16 : côté "plusieurs" de Agence -> Employe
+    // Côté "plusieurs" de Agence -> Employe
     // Pas de cascade : supprimer une agence ne supprime pas ses employés.
     @ManyToOne
     private Agence agence;
+
+    // Étape 10 : symétrie Agence <-> Employe depuis le côté employé
+    public void affecterA(Agence nouvelle) {
+        if (this.agence != null) {
+            this.agence.getEmployes().remove(this);
+        }
+        this.agence = nouvelle;
+        if (nouvelle != null) {
+            nouvelle.getEmployes().add(this);
+        }
+    }
 }
