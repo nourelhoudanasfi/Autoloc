@@ -1,5 +1,5 @@
 package tn.esprit.autoloc.autoloc.domain;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -31,7 +31,7 @@ public class Agence {
     private List<Vehicule> vehicules = new ArrayList<>();
 
     // Étape 12 : lu depuis le JSON en entrée, jamais renvoyé en sortie
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    @JsonIgnoreProperties("agence")
     @OneToMany(mappedBy = "agence", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Employe> employes = new ArrayList<>();

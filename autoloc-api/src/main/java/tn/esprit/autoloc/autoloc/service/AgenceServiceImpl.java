@@ -11,7 +11,7 @@ import tn.esprit.autoloc.autoloc.io.ConsoleReport;
 import tn.esprit.autoloc.autoloc.io.ReportWriter;
 import tn.esprit.autoloc.autoloc.io.ReportWriterFactory;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
-
+import java.util.List;
 @Service
 @Primary
 @ConsoleReport
@@ -90,14 +90,18 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         // 1. mettre à jour l'agence d'abord
         Agence agence = update(id, source);
 
+        // effectif déjà enregistré (setFields ne le modifie pas)
+        int effectifAvant = agence.getEffectif() == null ? 0 : agence.getEffectif();
+
         // 2. insérer les employés avec le service des employés
-        for (Employe e : source.getEmployes()) {
+        List<Employe> nouveaux = source.getEmployes() == null
+                ? List.of() : source.getEmployes();
+        for (Employe e : nouveaux) {
             e.setAgence(agence);
             employeService.create(e);
         }
 
-        // 3. mettre à jour effectif avec la taille de la liste
-        agence.setEffectif(source.getEmployes().size());
+        // 3. ajouter le nombre d'employés insérés à l'effectif existant
+        agence.setEffectif(effectifAvant + nouveaux.size());
         return repository.save(agence);
-    }
-}
+    } }
