@@ -17,15 +17,13 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public boolean check(Agence agence, boolean isNew) {
-        if (agence == null) return false;
-        if (Utils.isNotEmpty(agence.getNom())) return false;
-        if (Utils.isNotEmpty(agence.getVille())) return false;
-        if (Utils.isNotEmpty(agence.getAdresse())) return false;
-        if (Utils.isNotEmpty(agence.getTelephone())) return false;
-        return true;
+        return agence != null
+                && !Utils.isNotEmpty(agence.getNom())
+                && !Utils.isNotEmpty(agence.getVille())
+                && !Utils.isNotEmpty(agence.getAdresse())
+                && !Utils.isNotEmpty(agence.getTelephone());
     }
 
-    // Étape 7
     @Override
     public Agence create(Agence agence) {
         if (agence.getId() != null) {
@@ -37,7 +35,6 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return agenceRepository.save(agence);
     }
 
-    // Étape 8
     @Override
     public Agence findById(Long id) {
         return agenceRepository.findById(id)
@@ -49,7 +46,6 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return agenceRepository.findAll();
     }
 
-    // Étape 9
     @Override
     public Agence update(Long id, Agence agence) {
         Agence existante = findById(id);
@@ -63,7 +59,6 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return agenceRepository.save(existante);
     }
 
-    // Étape 10 : sans récupérer les données (existsById)
     @Override
     public void deleteById(Long id) {
         if (!agenceRepository.existsById(id)) {
@@ -77,7 +72,6 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return !findById(id).getVehicules().isEmpty();
     }
 
-    // Partie II, étape 12 : non supporté dans l'implémentation basique
     @Override
     public Agence ajouterEmployes(Long id, Agence agence) {
         throw new UnsupportedOperationException("Non supporté");

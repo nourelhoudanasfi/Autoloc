@@ -3,7 +3,6 @@ package tn.esprit.autoloc.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -28,10 +27,8 @@ public class PaiementController {
     }
 
     @Operation(summary = "Consulter un paiement par son identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Paiement trouvé"),
-            @ApiResponse(responseCode = "404", description = "Paiement introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Paiement trouvé")
+    @ApiResponse(responseCode = "404", description = "Paiement introuvable")
     @GetMapping("/{paiement-id}")
     public Paiement findById(
             @Parameter(description = "Identifiant du paiement")

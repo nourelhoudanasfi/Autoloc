@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autoloc;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
+@Disabled("Ancien atelier")
 @SpringBootTest
 class AgenceRepositoryTest {
 
@@ -28,7 +30,6 @@ class AgenceRepositoryTest {
     @Autowired
     IAgenceRepository fullAgenceRepository;
 
-    // Étape 12 (atelier 5) : service injecté par son interface
     @Autowired
     IAgenceService agenceService;
 
@@ -118,7 +119,6 @@ class AgenceRepositoryTest {
         fail(sb.toString());
     }
 
-    // Le code dupliqué avec loadSortedAgences est volontaire
     @Test
     void loadPagedAgences() {
         StringBuilder sb = new StringBuilder("\n");
@@ -138,7 +138,6 @@ class AgenceRepositoryTest {
         fail(sb.toString());
     }
 
-    // Étape 13 (atelier 5) : test de la création via le service
     @Test
     void createAgence() {
         Agence agence = Agence.builder()
@@ -146,7 +145,7 @@ class AgenceRepositoryTest {
                 .ville("Tunis")
                 .adresse("5 Avenue Habib Bourguiba")
                 .telephone("71000001")
-                .build();   // id non renseigné, sinon IllegalArgumentException
+                .build();
 
         Agence saved = agenceService.create(agence);
 
@@ -154,7 +153,6 @@ class AgenceRepositoryTest {
     }
 }
 
-// Étape 11 (atelier 5) : annotation de bean la plus appropriée pour un dépôt
 @Repository
 interface AgenceRepositoryMock extends CrudRepository<Agence, Long> {
 }

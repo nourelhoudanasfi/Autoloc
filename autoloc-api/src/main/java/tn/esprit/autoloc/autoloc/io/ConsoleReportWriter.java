@@ -1,6 +1,11 @@
 package tn.esprit.autoloc.autoloc.io;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public class ConsoleReportWriter implements ReportWriter {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ConsoleReportWriter.class);
 
     private final ReportWriter delegate;
 
@@ -10,7 +15,7 @@ public class ConsoleReportWriter implements ReportWriter {
 
     @Override
     public void writeHeader(String header) {
-        System.out.print(header);      // ajout : affichage sur la console
+        LOG.info("{}", header);        // affichage sur la console via le logger
         delegate.writeHeader(header);  // puis comportement normal
     }
 

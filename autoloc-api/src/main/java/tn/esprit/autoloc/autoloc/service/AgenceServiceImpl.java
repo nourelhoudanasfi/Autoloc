@@ -57,8 +57,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
-    public boolean hasVehicules(Long id) {
-        return findById(id).getVehicules().size() > 0;
+    public boolean hasVehicules(Long id) {return !findById(id).getVehicules().isEmpty();
     }
 
     @Override

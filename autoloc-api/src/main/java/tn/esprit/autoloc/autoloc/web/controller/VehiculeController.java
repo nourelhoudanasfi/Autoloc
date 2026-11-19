@@ -3,13 +3,14 @@ package tn.esprit.autoloc.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.autoloc.web.dto.VehiculeMapper;
+import tn.esprit.autoloc.autoloc.web.dto.VehiculeRequest;
 
 import java.util.List;
 
@@ -29,10 +30,8 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Consulter un véhicule par son identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Véhicule trouvé"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     @GetMapping("/{vehicule-id}")
     public Vehicule findById(
             @Parameter(description = "Identifiant du véhicule")
@@ -41,48 +40,46 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Ajouter un véhicule")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Véhicule créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant fourni")
-    })
+    @ApiResponse(responseCode = "201", description = "Véhicule créé")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule entity) {
-        return vehiculeService.create(entity);
+    public Vehicule create(@RequestBody VehiculeRequest request) {
+        return vehiculeService.create(VehiculeMapper.toEntity(request));
     }
 
     @Operation(summary = "Modifier un véhicule")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Véhicule modifié"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Véhicule modifié")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     @PutMapping("/{vehicule-id}")
-    public Vehicule update(@PathVariable("vehicule-id") Long id, @RequestBody Vehicule entity) {
-        return vehiculeService.update(id, entity);
+    public Vehicule update(@PathVariable("vehicule-id") Long id,
+                           @RequestBody VehiculeRequest request) {
+        return vehiculeService.update(id, VehiculeMapper.toEntity(request));
     }
 
     @Operation(summary = "Supprimer un véhicule")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Véhicule supprimé"),
-            @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
-    })
+    @ApiResponse(responseCode = "204", description = "Véhicule supprimé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     @DeleteMapping("/{vehicule-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("vehicule-id") Long id) {
         vehiculeService.deleteById(id);
     }
+
     @Operation(summary = "Désaffecter un véhicule")
     @PutMapping("/desaffecte/{id}")
     public Vehicule desaffecte(@PathVariable Long id) {
         return vehiculeService.desaffecte(id);
     }
+
     @Operation(summary = "Affecter une agence à un véhicule")
     @PutMapping("/affecte/{vehicule-id}/{agence-id}")
     public Vehicule affecte(@PathVariable("vehicule-id") Long vehiculeId,
                             @PathVariable("agence-id") Long agenceId) {
         return vehiculeService.affecte(vehiculeId, agenceId);
     }
+
     @Operation(summary = "Affecter un équipement à un véhicule")
     @PutMapping("/affecte-equipement/{vehicule-id}/{equipement-id}")
     public Vehicule affecteEquipement(@PathVariable("vehicule-id") Long vehiculeId,
@@ -90,4 +87,3 @@ public class VehiculeController {
         return vehiculeService.affecteEquipement(vehiculeId, equipementId);
     }
 }
-

@@ -1,0 +1,10 @@
+package tn.esprit.autoloc.autoloc.web.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public record ContratRequest(
+        LocalDate dateSignature,
+        BigDecimal montantTotal,
+        boolean valide
+) { }

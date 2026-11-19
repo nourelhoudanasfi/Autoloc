@@ -3,13 +3,14 @@ package tn.esprit.autoloc.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autoloc.domain.Client;
 import tn.esprit.autoloc.autoloc.service.IClientService;
+import tn.esprit.autoloc.autoloc.web.dto.ClientMapper;
+import tn.esprit.autoloc.autoloc.web.dto.ClientRequest;
 
 import java.util.List;
 
@@ -29,10 +30,8 @@ public class ClientController {
     }
 
     @Operation(summary = "Consulter un client par son identifiant")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Client trouvé"),
-            @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Client trouvé")
+    @ApiResponse(responseCode = "404", description = "Client introuvable")
     @GetMapping("/{client-id}")
     public Client findById(
             @Parameter(description = "Identifiant du client")
@@ -41,32 +40,26 @@ public class ClientController {
     }
 
     @Operation(summary = "Ajouter un client")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Client créé"),
-            @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant fourni")
-    })
+    @ApiResponse(responseCode = "201", description = "Client créé")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client entity) {
-        return clientService.create(entity);
+    public Client create(@RequestBody ClientRequest request) {
+        return clientService.create(ClientMapper.toEntity(request));
     }
 
     @Operation(summary = "Modifier un client")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Client modifié"),
-            @ApiResponse(responseCode = "400", description = "Données invalides"),
-            @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+    @ApiResponse(responseCode = "200", description = "Client modifié")
+    @ApiResponse(responseCode = "400", description = "Données invalides")
+    @ApiResponse(responseCode = "404", description = "Client introuvable")
     @PutMapping("/{client-id}")
-    public Client update(@PathVariable("client-id") Long id, @RequestBody Client entity) {
-        return clientService.update(id, entity);
+    public Client update(@PathVariable("client-id") Long id, @RequestBody ClientRequest request) {
+        return clientService.update(id, ClientMapper.toEntity(request));
     }
 
     @Operation(summary = "Supprimer un client")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Client supprimé"),
-            @ApiResponse(responseCode = "404", description = "Client introuvable")
-    })
+    @ApiResponse(responseCode = "204", description = "Client supprimé")
+    @ApiResponse(responseCode = "404", description = "Client introuvable")
     @DeleteMapping("/{client-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable("client-id") Long id) {
