@@ -14,6 +14,8 @@ import tn.esprit.autoloc.autoloc.repository.*;
 import tn.esprit.autoloc.autoloc.service.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -163,9 +165,8 @@ class ServicesTest {
 
         @Test
         void ajouterEmployesNonSupporte() {
-            Agence agence = agenceValide();
             assertThrows(UnsupportedOperationException.class,
-                    () -> service.ajouterEmployes(1L, agence));
+                    () -> service.ajouterEmployes(1L, agenceValide()));
         }
     }
 
@@ -327,6 +328,288 @@ class ServicesTest {
             when(repository.existsById(1L)).thenReturn(true);
             service.deleteById(1L);
             verify(repository).deleteById(1L);
+        }
+    }
+
+    // ---------------------------------------------------------------- Client
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class ClientServiceTests {
+
+        @Mock IClientRepository repository;
+        @InjectMocks ClientServiceImpl service;
+
+        private Client clientValide() {
+            Client c = new Client();
+            c.setNom("Ben Salah");
+            c.setPrenom("Ahmed");
+            c.setEmail("ahmed@mail.tn");
+            c.setTelephone("20123456");
+            c.setNumPermis("P123456");
+            return c;
+        }
+
+        @Test
+        void createValide() {
+            Client c = clientValide();
+            when(repository.save(c)).thenReturn(c);
+            assertSame(c, service.create(c));
+        }
+
+        @Test
+        void createAvecIdLeveException() {
+            Client c = clientValide();
+            c.setId(1L);
+            assertThrows(IllegalArgumentException.class, () -> service.create(c));
+        }
+
+        @Test
+        void createEmailVideLeveException() {
+            Client c = clientValide();
+            c.setEmail("");
+            assertThrows(IllegalArgumentException.class, () -> service.create(c));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void updateModifieLesChamps() {
+            Client existant = clientValide();
+            Client source = clientValide();
+            source.setNom("Nouveau");
+            when(repository.findById(1L)).thenReturn(Optional.of(existant));
+            when(repository.save(existant)).thenReturn(existant);
+            assertEquals("Nouveau", service.update(1L, source).getNom());
+        }
+
+        @Test
+        void deleteByIdExistant() {
+            when(repository.existsById(1L)).thenReturn(true);
+            service.deleteById(1L);
+            verify(repository).deleteById(1L);
+        }
+
+        @Test
+        void deleteByIdInexistant() {
+            when(repository.existsById(99L)).thenReturn(false);
+            assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
+        }
+    }
+
+    // --------------------------------------------------------------- Contrat
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class ContratServiceTests {
+
+        @Mock IContratRepository repository;
+        @InjectMocks ContratServiceImpl service;
+
+        private Contrat contratValide() {
+            Contrat c = new Contrat();
+            c.setDateSignature(LocalDate.of(2026, 11, 1));
+            c.setMontantTotal(new BigDecimal("500.00"));
+            return c;
+        }
+
+        @Test
+        void createValide() {
+            Contrat c = contratValide();
+            when(repository.save(c)).thenReturn(c);
+            assertSame(c, service.create(c));
+        }
+
+        @Test
+        void createAvecIdLeveException() {
+            Contrat c = contratValide();
+            c.setId(1L);
+            assertThrows(IllegalArgumentException.class, () -> service.create(c));
+        }
+
+        @Test
+        void createSansMontantLeveException() {
+            Contrat c = contratValide();
+            c.setMontantTotal(null);
+            assertThrows(IllegalArgumentException.class, () -> service.create(c));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void updateModifieLesChamps() {
+            Contrat existant = contratValide();
+            Contrat source = contratValide();
+            source.setValide(true);
+            when(repository.findById(1L)).thenReturn(Optional.of(existant));
+            when(repository.save(existant)).thenReturn(existant);
+            assertTrue(service.update(1L, source).isValide());
+        }
+
+        @Test
+        void deleteByIdInexistant() {
+            when(repository.existsById(99L)).thenReturn(false);
+            assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
+        }
+    }
+
+    // ----------------------------------------------------------- Maintenance
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class MaintenanceServiceTests {
+
+        @Mock IMaintenanceRepository repository;
+        @InjectMocks MaintenanceServiceImpl service;
+
+        private Maintenance maintenanceValide() {
+            Maintenance m = new Maintenance();
+            m.setDateDebut(LocalDate.of(2026, 11, 1));
+            m.setDescription("Vidange");
+            return m;
+        }
+
+        @Test
+        void createValide() {
+            Maintenance m = maintenanceValide();
+            when(repository.save(m)).thenReturn(m);
+            assertSame(m, service.create(m));
+        }
+
+        @Test
+        void createAvecIdLeveException() {
+            Maintenance m = maintenanceValide();
+            m.setId(1L);
+            assertThrows(IllegalArgumentException.class, () -> service.create(m));
+        }
+
+        @Test
+        void createSansDescriptionLeveException() {
+            Maintenance m = maintenanceValide();
+            m.setDescription("");
+            assertThrows(IllegalArgumentException.class, () -> service.create(m));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void updateModifieLesChamps() {
+            Maintenance existante = maintenanceValide();
+            Maintenance source = maintenanceValide();
+            source.setDescription("Freins");
+            when(repository.findById(1L)).thenReturn(Optional.of(existante));
+            when(repository.save(existante)).thenReturn(existante);
+            assertEquals("Freins", service.update(1L, source).getDescription());
+        }
+
+        @Test
+        void deleteByIdInexistant() {
+            when(repository.existsById(99L)).thenReturn(false);
+            assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
+        }
+    }
+
+    // ----------------------------------------------------------- Reservation
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class ReservationServiceTests {
+
+        @Mock IReservationRepository repository;
+        @InjectMocks ReservationServiceImpl service;
+
+        private Reservation reservationValide() {
+            Reservation r = new Reservation();
+            r.setDateDebut(LocalDate.of(2026, 11, 1));
+            r.setDateFin(LocalDate.of(2026, 11, 5));
+            r.setStatut(StatutReservation.values()[0]);
+            return r;
+        }
+
+        @Test
+        void createValide() {
+            Reservation r = reservationValide();
+            when(repository.save(r)).thenReturn(r);
+            assertSame(r, service.create(r));
+        }
+
+        @Test
+        void createAvecIdLeveException() {
+            Reservation r = reservationValide();
+            r.setId(1L);
+            assertThrows(IllegalArgumentException.class, () -> service.create(r));
+        }
+
+        @Test
+        void createDateFinAvantDebutLeveException() {
+            Reservation r = reservationValide();
+            r.setDateFin(LocalDate.of(2026, 10, 1));
+            assertThrows(IllegalArgumentException.class, () -> service.create(r));
+        }
+
+        @Test
+        void createSansStatutLeveException() {
+            Reservation r = reservationValide();
+            r.setStatut(null);
+            assertThrows(IllegalArgumentException.class, () -> service.create(r));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void updateModifieLesChamps() {
+            Reservation existante = reservationValide();
+            Reservation source = reservationValide();
+            source.setDateFin(LocalDate.of(2026, 11, 10));
+            when(repository.findById(1L)).thenReturn(Optional.of(existante));
+            when(repository.save(existante)).thenReturn(existante);
+            assertEquals(LocalDate.of(2026, 11, 10), service.update(1L, source).getDateFin());
+        }
+
+        @Test
+        void deleteByIdInexistant() {
+            when(repository.existsById(99L)).thenReturn(false);
+            assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
+        }
+    }
+
+    // --------------------------------------------------------------- Paiement
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class PaiementServiceTests {
+
+        @Mock IPaiementRepository repository;
+        @InjectMocks PaiementServiceImpl service;
+
+        @Test
+        void findByIdExistant() {
+            Paiement p = new Paiement();
+            when(repository.findById(1L)).thenReturn(Optional.of(p));
+            assertSame(p, service.findById(1L));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void findAll() {
+            when(repository.findAll()).thenReturn(List.of(new Paiement(), new Paiement()));
+            assertEquals(2, service.findAll().size());
         }
     }
 }
