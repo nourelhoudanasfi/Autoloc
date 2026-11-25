@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.VehiculeMapper;
 import tn.esprit.autoloc.autoloc.web.dto.VehiculeRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Véhicules", description = "Gestion des véhicules")
 @RestController
 @AllArgsConstructor

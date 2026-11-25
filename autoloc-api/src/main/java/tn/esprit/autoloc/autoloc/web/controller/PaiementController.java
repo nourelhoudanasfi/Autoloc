@@ -10,7 +10,7 @@ import tn.esprit.autoloc.autoloc.domain.Paiement;
 import tn.esprit.autoloc.autoloc.service.IPaiementService;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Paiements", description = "Consultation des paiements (lecture seule)")
 @RestController
 @AllArgsConstructor

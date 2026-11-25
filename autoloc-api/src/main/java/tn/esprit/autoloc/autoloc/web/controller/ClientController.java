@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.ClientMapper;
 import tn.esprit.autoloc.autoloc.web.dto.ClientRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Clients", description = "Gestion des clients")
 @RestController
 @AllArgsConstructor

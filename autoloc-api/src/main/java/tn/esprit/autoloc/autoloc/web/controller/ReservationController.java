@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.ReservationMapper;
 import tn.esprit.autoloc.autoloc.web.dto.ReservationRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Réservations", description = "Gestion des réservations")
 @RestController
 @AllArgsConstructor

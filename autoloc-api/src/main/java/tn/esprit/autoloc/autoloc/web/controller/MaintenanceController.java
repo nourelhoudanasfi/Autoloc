@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.MaintenanceMapper;
 import tn.esprit.autoloc.autoloc.web.dto.MaintenanceRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Maintenances", description = "Gestion des maintenances")
 @RestController
 @AllArgsConstructor

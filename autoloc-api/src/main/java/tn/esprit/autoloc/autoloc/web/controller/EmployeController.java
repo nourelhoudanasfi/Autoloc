@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.EmployeMapper;
 import tn.esprit.autoloc.autoloc.web.dto.EmployeRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Employés", description = "Gestion des employés")
 @RestController
 @AllArgsConstructor

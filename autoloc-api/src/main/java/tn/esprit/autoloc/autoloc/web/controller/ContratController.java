@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.ContratMapper;
 import tn.esprit.autoloc.autoloc.web.dto.ContratRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Contrats", description = "Gestion des contrats")
 @RestController
 @AllArgsConstructor

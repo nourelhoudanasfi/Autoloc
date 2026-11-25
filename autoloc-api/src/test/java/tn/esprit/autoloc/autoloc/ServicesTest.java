@@ -165,10 +165,13 @@ class ServicesTest {
 
         @Test
         void ajouterEmployesNonSupporte() {
+            Agence agence = agenceValide();
             assertThrows(UnsupportedOperationException.class,
-                    () -> service.ajouterEmployes(1L, agenceValide()));
+                    () -> service.ajouterEmployes(1L, agence));
         }
     }
+
+    // -------------------------------------------------------------- Vehicule
 
     // -------------------------------------------------------------- Vehicule
     @Nested
@@ -216,14 +219,29 @@ class ServicesTest {
         }
 
         @Test
-        void calculTarifOffres() {
-            Vehicule v = vehiculeValide();
-            assertEquals(500.0, service.calculTarif(v, 5), 0.01);
-            assertEquals(500.0, service.calculTarif(v, 5, VehiculeOffre.STANDARD), 0.01);
-            assertEquals(400.0, service.calculTarif(v, 5, VehiculeOffre.WEEKEND), 0.01);
-            assertEquals(375.0, service.calculTarif(v, 5, VehiculeOffre.LONGUE_DUREE), 0.01);
+        void calculTarifSansOffre() {
+            assertEquals(500.0, service.calculTarif(vehiculeValide(), 5), 0.01);
+        }
+
+        @Test
+        void calculTarifStandard() {
+            assertEquals(500.0, service.calculTarif(vehiculeValide(), 5, VehiculeOffre.STANDARD), 0.01);
+        }
+
+        @Test
+        void calculTarifWeekend() {
+            assertEquals(400.0, service.calculTarif(vehiculeValide(), 5, VehiculeOffre.WEEKEND), 0.01);
+        }
+
+        @Test
+        void calculTarifLongueDureeSousLeSeuil() {
+            assertEquals(375.0, service.calculTarif(vehiculeValide(), 5, VehiculeOffre.LONGUE_DUREE), 0.01);
+        }
+
+        @Test
+        void calculTarifLongueDureeAuDessusDuSeuil() {
             // 100 * 0,75 * 40 = 3000, puis -5 % = 2850
-            assertEquals(2850.0, service.calculTarif(v, 40, VehiculeOffre.LONGUE_DUREE), 0.01);
+            assertEquals(2850.0, service.calculTarif(vehiculeValide(), 40, VehiculeOffre.LONGUE_DUREE), 0.01);
         }
 
         @Test

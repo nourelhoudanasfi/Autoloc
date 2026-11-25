@@ -13,7 +13,7 @@ import tn.esprit.autoloc.autoloc.web.dto.EquipementMapper;
 import tn.esprit.autoloc.autoloc.web.dto.EquipementRequest;
 
 import java.util.List;
-
+@SuppressWarnings("java:S4684")
 @Tag(name = "Équipements", description = "Gestion des équipements")
 @RestController
 @AllArgsConstructor

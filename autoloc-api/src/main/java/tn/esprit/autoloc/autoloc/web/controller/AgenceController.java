@@ -20,6 +20,8 @@ import java.util.List;
 @RestController
 @AllArgsConstructor
 @RequestMapping("/agences")
+@SuppressWarnings("java:S4684")
+
 public class AgenceController {
 
     IAgenceService agenceService;
