@@ -4,39 +4,42 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autoloc.domain.Client;
 import tn.esprit.autoloc.autoloc.service.IClientService;
+import tn.esprit.autoloc.autoloc.web.dto.ClientDTO;
+import tn.esprit.autoloc.autoloc.web.dto.ClientDtoMapper;
 import tn.esprit.autoloc.autoloc.web.dto.ClientMapper;
 import tn.esprit.autoloc.autoloc.web.dto.ClientRequest;
 
 import java.util.List;
-@SuppressWarnings("java:S4684")
+
 @Tag(name = "Clients", description = "Gestion des clients")
 @RestController
 @AllArgsConstructor
 @RequestMapping("/clients")
 public class ClientController {
 
-    IClientService clientService;
+    private final IClientService clientService;
+    private final ClientDtoMapper clientDtoMapper;
 
     @Operation(summary = "Lister les clients")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Client> findAll() {
-        return clientService.findAll();
+    public List<ClientDTO> findAll() {
+        return clientDtoMapper.toDtoList(clientService.findAll());
     }
 
     @Operation(summary = "Consulter un client par son identifiant")
     @ApiResponse(responseCode = "200", description = "Client trouvé")
     @ApiResponse(responseCode = "404", description = "Client introuvable")
     @GetMapping("/{client-id}")
-    public Client findById(
+    public ClientDTO findById(
             @Parameter(description = "Identifiant du client")
             @PathVariable("client-id") Long id) {
-        return clientService.findById(id);
+        return clientDtoMapper.toDto(clientService.findById(id));
     }
 
     @Operation(summary = "Ajouter un client")
@@ -44,8 +47,8 @@ public class ClientController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody ClientRequest request) {
-        return clientService.create(ClientMapper.toEntity(request));
+    public ClientDTO create(@Valid @RequestBody ClientRequest request) {
+        return clientDtoMapper.toDto(clientService.create(ClientMapper.toEntity(request)));
     }
 
     @Operation(summary = "Modifier un client")
@@ -53,8 +56,8 @@ public class ClientController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @ApiResponse(responseCode = "404", description = "Client introuvable")
     @PutMapping("/{client-id}")
-    public Client update(@PathVariable("client-id") Long id, @RequestBody ClientRequest request) {
-        return clientService.update(id, ClientMapper.toEntity(request));
+    public ClientDTO update(@PathVariable("client-id") Long id, @Valid @RequestBody ClientRequest request) {
+        return clientDtoMapper.toDto(clientService.update(id, ClientMapper.toEntity(request)));
     }
 
     @Operation(summary = "Supprimer un client")

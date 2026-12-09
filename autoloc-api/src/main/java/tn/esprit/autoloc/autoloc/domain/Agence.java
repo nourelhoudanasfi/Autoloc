@@ -1,4 +1,5 @@
 package tn.esprit.autoloc.autoloc.domain;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
@@ -23,7 +24,10 @@ public class Agence {
     private String ville;
     private String adresse;
     private String telephone;
+
+    @Builder.Default
     private Integer effectif = 0;
+
     @JsonIgnore
     @OneToMany(mappedBy = "agence", cascade = CascadeType.PERSIST, fetch = FetchType.EAGER)
     @Builder.Default
