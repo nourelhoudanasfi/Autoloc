@@ -5,9 +5,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tn.esprit.autoloc.autoloc.exception.MultipleResourcesFoundException;
 import tn.esprit.autoloc.autoloc.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
@@ -35,6 +40,23 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    // 409 : plusieurs résultats alors qu'un seul était attendu
+    @ExceptionHandler(MultipleResourcesFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMultipleResources(
+            MultipleResourcesFoundException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZONE),
+                HttpStatus.CONFLICT.value(),
+                "Conflict",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
     // 400 : données invalides (id fourni à la création, entité invalide...)
@@ -77,6 +99,27 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
+    // 400 : paramètre de requête manquant (?nom=...) ou de mauvais type (?valeur=abc)
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleBadParameter(
+            Exception ex,
+            HttpServletRequest request) {
+
+        String message = (ex instanceof MissingServletRequestParameterException missing)
+                ? "Le paramètre '" + missing.getParameterName() + "' est obligatoire."
+                : "Le paramètre '" + ((MethodArgumentTypeMismatchException) ex).getName() + "' a une valeur invalide.";
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZONE),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                message,
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
     // 400 : JSON mal formé ou corps de requête illisible
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleNotReadable(
@@ -92,6 +135,40 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    // 404 : aucune route ne correspond à l'URL appelée
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(
+            NoResourceFoundException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZONE),
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                "Aucune route ne correspond à cette URL.",
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    // 405 : la route existe mais pas avec cette méthode HTTP (GET au lieu de POST...)
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(
+            HttpRequestMethodNotSupportedException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZONE),
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                "Method Not Allowed",
+                "La méthode " + ex.getMethod() + " n'est pas autorisée pour cette URL.",
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.METHOD_NOT_ALLOWED);
     }
 
     // 500 : toute autre erreur

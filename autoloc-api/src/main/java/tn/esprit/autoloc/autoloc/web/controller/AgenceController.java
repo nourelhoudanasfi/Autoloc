@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.autoloc.service.ISimulationService;
 import tn.esprit.autoloc.autoloc.web.dto.AgenceDTO;
@@ -43,6 +44,29 @@ public class AgenceController {
             @Parameter(description = "Identifiant de l'agence")
             @PathVariable("agence-id") Long id) {
         return agenceDtoMapper.toDto(agenceService.findById(id));
+    }
+
+    @Operation(summary = "Rechercher une agence par son nom exact")
+    @ApiResponse(responseCode = "200", description = "Agence trouvée")
+    @ApiResponse(responseCode = "404", description = "Aucune agence avec ce nom")
+    @ApiResponse(responseCode = "409", description = "Plusieurs agences avec ce nom")
+    @GetMapping("/par-nom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return agenceDtoMapper.toDto(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Rechercher les agences dont l'adresse contient un texte")
+    @ApiResponse(responseCode = "200", description = "Liste retournée (éventuellement vide)")
+    @GetMapping("/par-adresse")
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceDtoMapper.toDtoList(agenceService.findByAdresse(adresse));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée")
+    @GetMapping("/nb-vehicules")
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceService.compterVehiculesParAgence();
     }
 
     @Operation(summary = "Ajouter une agence")

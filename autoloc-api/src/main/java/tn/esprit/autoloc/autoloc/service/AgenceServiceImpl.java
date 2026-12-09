@@ -10,6 +10,7 @@ import tn.esprit.autoloc.autoloc.domain.Employe;
 import tn.esprit.autoloc.autoloc.io.ConsoleReport;
 import tn.esprit.autoloc.autoloc.io.ReportWriter;
 import tn.esprit.autoloc.autoloc.io.ReportWriterFactory;
+import tn.esprit.autoloc.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
 import java.util.List;
 @Service
@@ -18,6 +19,7 @@ import java.util.List;
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         implements IAgenceService, ISimulationService {
 
+    private final IAgenceRepository agenceRepository;
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
 
@@ -25,8 +27,24 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
                              IVehiculeService vehiculeService,
                              IEmployeService employeService) {
         super(repository);
+        this.agenceRepository = repository;
         this.vehiculeService = vehiculeService;
         this.employeService = employeService;
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        return Utils.uniqueResult(agenceRepository.findByNom(nom), getEntityName(), "le nom", nom);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String partieAdresse) {
+        return agenceRepository.findByAdresseContainingIgnoreCase(partieAdresse);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceRepository.compterVehiculesParAgence();
     }
 
     @Override

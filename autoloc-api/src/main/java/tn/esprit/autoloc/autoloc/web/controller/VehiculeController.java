@@ -14,6 +14,7 @@ import tn.esprit.autoloc.autoloc.web.dto.VehiculeDtoMapper;
 import tn.esprit.autoloc.autoloc.web.dto.VehiculeMapper;
 import tn.esprit.autoloc.autoloc.web.dto.VehiculeRequest;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Véhicules", description = "Gestion des véhicules")
@@ -40,6 +41,50 @@ public class VehiculeController {
             @Parameter(description = "Identifiant du véhicule")
             @PathVariable("vehicule-id") Long id) {
         return vehiculeDtoMapper.toDto(vehiculeService.findById(id));
+    }
+
+    @Operation(summary = "Lister les véhicules dont le tarif journalier est supérieur ou égal à une valeur (tri décroissant)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée (éventuellement vide)")
+    @GetMapping("/tarif-min")
+    public List<VehiculeDTO> findByTarifMin(@RequestParam BigDecimal valeur) {
+        return vehiculeDtoMapper.toDtoList(vehiculeService.findByTarifMin(valeur));
+    }
+
+    @Operation(summary = "Consulter un véhicule par son immatriculation (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Aucun véhicule avec cette immatriculation")
+    @GetMapping("/par-immatriculation")
+    public VehiculeDTO findByImmatriculation(@RequestParam String immatriculation) {
+        return vehiculeDtoMapper.toDto(vehiculeService.findByImmatriculation(immatriculation));
+    }
+
+    @Operation(summary = "Lister les véhicules dont l'agence a un effectif supérieur ou égal à une valeur (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée (éventuellement vide)")
+    @GetMapping("/effectif-agence-min")
+    public List<VehiculeDTO> findByEffectifAgenceMin(@RequestParam int effectif) {
+        return vehiculeDtoMapper.toDtoList(vehiculeService.findByEffectifAgenceMin(effectif));
+    }
+
+    @Operation(summary = "Lister les marques des véhicules, sans doublon (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée")
+    @GetMapping("/marques")
+    public List<String> listerMarques() {
+        return vehiculeService.listerMarques();
+    }
+
+    @Operation(summary = "Lister les véhicules dont le tarif est supérieur à la moyenne, tri décroissant (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée (éventuellement vide)")
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDTO> findTarifSuperieurMoyenne() {
+        return vehiculeDtoMapper.toDtoList(vehiculeService.findTarifSuperieurMoyenne());
+    }
+
+    @Operation(summary = "Ajouter un véhicule par défaut (immatriculation basée sur la date courante)")
+    @ApiResponse(responseCode = "201", description = "Véhicule créé")
+    @PostMapping("/defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO ajouterVehiculeParDefaut() {
+        return vehiculeDtoMapper.toDto(vehiculeService.ajouterVehiculeParDefaut());
     }
 
     @Operation(summary = "Ajouter un véhicule")

@@ -42,6 +42,13 @@ public class ContratController {
         return contratDtoMapper.toDto(contratService.findById(id));
     }
 
+    @Operation(summary = "Lister les contrats signés pendant l'année en cours (JPQL)")
+    @ApiResponse(responseCode = "200", description = "Liste retournée (éventuellement vide)")
+    @GetMapping("/annee-en-cours")
+    public List<ContratDTO> findSignesAnneeEnCours() {
+        return contratDtoMapper.toDtoList(contratService.findSignesAnneeEnCours());
+    }
+
     @Operation(summary = "Ajouter un contrat")
     @ApiResponse(responseCode = "201", description = "Contrat créé")
     @ApiResponse(responseCode = "400", description = "Données invalides")

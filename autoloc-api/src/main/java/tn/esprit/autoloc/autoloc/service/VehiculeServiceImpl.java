@@ -5,16 +5,29 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autoloc.Utils;
 import tn.esprit.autoloc.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
+    private static final ZoneId ZONE = ZoneId.of("Africa/Tunis");
+    private static final DateTimeFormatter FORMAT_IMMATRICULATION = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
+    private static final BigDecimal TARIF_PAR_DEFAUT = new BigDecimal("50.00");
+
+    private final IVehiculeRepository vehiculeRepository;
     private final Map<String, OffreStrategy> strategies;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
@@ -24,6 +37,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
                                IAgenceRepository agenceRepository,
                                IEquipementRepository equipementRepository) {
         super(repository);
+        this.vehiculeRepository = repository;
         this.strategies = strategies;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
@@ -63,6 +77,51 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     @Override
     public boolean hasVehicules(Long id) {
         return false;
+    }
+
+    @Override
+    public List<Vehicule> findByTarifMin(BigDecimal tarifMin) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMin);
+    }
+
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository.chercherParImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        getEntityName(), "l'immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByEffectifAgenceMin(int effectifMin) {
+        return vehiculeRepository.chercherParEffectifAgenceMin(effectifMin);
+    }
+
+    @Override
+    public List<String> listerMarques() {
+        return vehiculeRepository.listerMarques();
+    }
+
+    @Override
+    public List<Vehicule> findTarifSuperieurMoyenne() {
+        return vehiculeRepository.chercherTarifSuperieurMoyenne();
+    }
+
+    // Véhicule par défaut : l'immatriculation contient la date et l'heure courantes
+    // (ex. DEF-20261209-091530), ce qui la rend unique même si on en crée plusieurs le même jour.
+    @Override
+    public Vehicule ajouterVehiculeParDefaut() {
+        String immatriculation = "DEF-" + LocalDateTime.now(ZONE).format(FORMAT_IMMATRICULATION);
+
+        Vehicule vehicule = Vehicule.builder()
+                .immatriculation(immatriculation)
+                .marque("Par défaut")
+                .modele("Par défaut")
+                .categorie(CategorieVehicule.CITADINE)
+                .tarifJournalier(TARIF_PAR_DEFAUT)
+                .statut(StatutVehicule.DISPONIBLE)
+                .build();
+
+        return create(vehicule);
     }
 
     @Override

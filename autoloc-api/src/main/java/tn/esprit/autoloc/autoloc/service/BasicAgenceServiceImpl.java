@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autoloc.Utils;
 import tn.esprit.autoloc.autoloc.domain.Agence;
 import tn.esprit.autoloc.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
 
 import java.util.List;
@@ -75,5 +76,20 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public Agence ajouterEmployes(Long id, Agence agence) {
         throw new UnsupportedOperationException("Non supporté");
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        return Utils.uniqueResult(agenceRepository.findByNom(nom), "Agence", "le nom", nom);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String partieAdresse) {
+        return agenceRepository.findByAdresseContainingIgnoreCase(partieAdresse);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceRepository.compterVehiculesParAgence();
     }
 }
