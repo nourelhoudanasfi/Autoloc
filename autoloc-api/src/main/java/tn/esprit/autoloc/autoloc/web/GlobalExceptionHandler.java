@@ -24,6 +24,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     private static final ZoneId ZONE = ZoneId.of("Africa/Tunis");
+    private static final String BAD_REQUEST = "Bad Request";
 
     // 404 : ressource introuvable
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -68,7 +69,7 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 LocalDateTime.now(ZONE),
                 HttpStatus.BAD_REQUEST.value(),
-                "Bad Request",
+                BAD_REQUEST,
                 ex.getMessage(),
                 request.getRequestURI()
         );
@@ -90,7 +91,7 @@ public class GlobalExceptionHandler {
         ValidationErrorResponse error = new ValidationErrorResponse(
                 LocalDateTime.now(ZONE),
                 HttpStatus.BAD_REQUEST.value(),
-                "Bad Request",
+                BAD_REQUEST,
                 "Les données envoyées sont invalides.",
                 request.getRequestURI(),
                 errors
@@ -112,7 +113,7 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 LocalDateTime.now(ZONE),
                 HttpStatus.BAD_REQUEST.value(),
-                "Bad Request",
+                BAD_REQUEST,
                 message,
                 request.getRequestURI()
         );
@@ -129,7 +130,7 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(
                 LocalDateTime.now(ZONE),
                 HttpStatus.BAD_REQUEST.value(),
-                "Bad Request",
+                BAD_REQUEST,
                 "Corps de la requête invalide.",
                 request.getRequestURI()
         );

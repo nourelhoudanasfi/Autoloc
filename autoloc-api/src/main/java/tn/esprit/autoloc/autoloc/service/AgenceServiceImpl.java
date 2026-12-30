@@ -1,21 +1,24 @@
 package tn.esprit.autoloc.autoloc.service;
 
 import org.springframework.context.annotation.Primary;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autoloc.Utils;
 import tn.esprit.autoloc.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autoloc.domain.Agence;
 import tn.esprit.autoloc.autoloc.domain.Employe;
-import tn.esprit.autoloc.autoloc.io.ConsoleReport;
-import tn.esprit.autoloc.autoloc.io.ReportWriter;
-import tn.esprit.autoloc.autoloc.io.ReportWriterFactory;
+import tn.esprit.autoloc.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.autoloc.io.ReportType;
 import tn.esprit.autoloc.autoloc.repository.AgenceNbVehicules;
 import tn.esprit.autoloc.autoloc.repository.IAgenceRepository;
+
 import java.util.List;
+
 @Service
 @Primary
-@ConsoleReport
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         implements IAgenceService, ISimulationService {
 
@@ -43,8 +46,8 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
-    public List<AgenceNbVehicules> compterVehiculesParAgence() {
-        return agenceRepository.compterVehiculesParAgence();
+    public List<AgenceNbVehicules> findAgencesAvecNbVehicules() {
+        return agenceRepository.findAgencesAvecNbVehicules();
     }
 
     @Override
@@ -75,7 +78,8 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
-    public boolean hasVehicules(Long id) {return !findById(id).getVehicules().isEmpty();
+    public boolean hasVehicules(Long id) {
+        return !findById(id).getVehicules().isEmpty();
     }
 
     @Override
@@ -85,10 +89,11 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
     }
 
     @Override
+    @ReportBehavior(type = ReportType.STRING)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
-        ReportWriter writer = ReportWriterFactory.create(getClass());
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
 
-        writer.writeHeader("Id : " + agence.getId() + ", Nom : " + agence.getNom()
+        reporter.putHeader("Id : " + agence.getId() + ", Nom : " + agence.getNom()
                 + ", Tél : " + agence.getTelephone() + "\n");
 
         double total = 0.0;
@@ -96,8 +101,26 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
             total += vehiculeService.calculTarif(v, nbJours, offre);
         }
 
-        writer.writeTotal(total);
-        return writer.getReport();
+        reporter.putTarif("Total : " + total + "\n");
+        return reporter.getString();
+    }
+
+    // Rapport périodique : compare l'effectif déclaré au nombre réel d'employés
+    @Override
+    @Scheduled(fixedRate = 15000)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void checkEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("vérifications de l'effectif en cours");
+
+        for (AgenceNbVehicules agence : agenceRepository.findAgencesAvecNbVehicules()) {
+            if (agence.nbEmployes() != agence.effectif()) {
+                reporter.putEffectif("Incohérence agence " + agence.idAgence()
+                        + " (" + agence.nom() + ") : "
+                        + "effectif déclaré = " + agence.effectif()
+                        + ", employés réels = " + agence.nbEmployes());
+            }
+        }
     }
 
     // Étape 12 + correction étape 17 : tout ou rien
@@ -121,4 +144,5 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long>
         // 3. ajouter le nombre d'employés insérés à l'effectif existant
         agence.setEffectif(effectifAvant + nouveaux.size());
         return repository.save(agence);
-    } }
+    }
+}

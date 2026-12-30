@@ -14,6 +14,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BasicAgenceServiceImpl implements IAgenceService {
 
+    private static final String RESSOURCE = "Agence";
+
     private final IAgenceRepository agenceRepository;
 
     @Override
@@ -27,11 +29,11 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public Agence create(Agence agence) {
+        if (!check(agence, true)) {
+            throw new IllegalArgumentException("Agence invalide");
+        }
         if (agence.getId() != null) {
             throw new IllegalArgumentException("L'identifiant doit être vide lors de la création");
-        }
-        if (!check(agence, true)) {
-            throw new IllegalArgumentException("Agence invalide!");
         }
         return agenceRepository.save(agence);
     }
@@ -39,7 +41,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public Agence findById(Long id) {
         return agenceRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Agence", String.valueOf(id)));
+                .orElseThrow(() -> new ResourceNotFoundException(RESSOURCE, String.valueOf(id)));
     }
 
     @Override
@@ -63,7 +65,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public void deleteById(Long id) {
         if (!agenceRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Agence", String.valueOf(id));
+            throw new ResourceNotFoundException(RESSOURCE, String.valueOf(id));
         }
         agenceRepository.deleteById(id);
     }
@@ -80,7 +82,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public Agence findByNom(String nom) {
-        return Utils.uniqueResult(agenceRepository.findByNom(nom), "Agence", "le nom", nom);
+        return Utils.uniqueResult(agenceRepository.findByNom(nom), RESSOURCE, "le nom", nom);
     }
 
     @Override
@@ -89,7 +91,15 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     }
 
     @Override
-    public List<AgenceNbVehicules> compterVehiculesParAgence() {
-        return agenceRepository.compterVehiculesParAgence();
+    public List<AgenceNbVehicules> findAgencesAvecNbVehicules() {
+        return agenceRepository.findAgencesAvecNbVehicules();
+    }
+
+    @Override
+    public void checkEffectif() {
+        /*
+         * Implémentation minimale : le contrôle planifié des effectifs est assuré
+         * par AgenceServiceImpl, pas par cette variante CRUD.
+         */
     }
 }

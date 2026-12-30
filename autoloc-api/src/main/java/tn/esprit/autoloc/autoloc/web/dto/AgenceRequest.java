@@ -21,7 +21,7 @@ public record AgenceRequest(
         @Size(max = 255, message = "L'adresse ne doit pas dépasser 255 caractères.")
         String adresse,
 
-        @Pattern(regexp = "^(\\+216)?[0-9]{8}$",
+        @Pattern(regexp = "^(\\+216)?\\d{8}$",
                 message = "Le téléphone doit contenir 8 chiffres (éventuellement précédés de +216).")
         String telephone,
 

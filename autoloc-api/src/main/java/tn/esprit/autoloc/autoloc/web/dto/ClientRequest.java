@@ -23,7 +23,7 @@ public record ClientRequest(
         String email,
 
         @NotBlank(message = "Le téléphone est obligatoire.")
-        @Pattern(regexp = "^(\\+216)?[0-9]{8}$",
+        @Pattern(regexp = "^(\\+216)?\\d{8}$",
                 message = "Le téléphone doit contenir 8 chiffres (éventuellement précédés de +216).")
         String telephone,
 

@@ -62,11 +62,11 @@ public class AgenceController {
         return agenceDtoMapper.toDtoList(agenceService.findByAdresse(adresse));
     }
 
-    @Operation(summary = "Lister les agences avec leur nombre de véhicules (JPQL)")
+    @Operation(summary = "Lister les agences avec leur effectif, leur nombre de véhicules et d'employés (JPQL)")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping("/nb-vehicules")
-    public List<AgenceNbVehicules> compterVehiculesParAgence() {
-        return agenceService.compterVehiculesParAgence();
+    public List<AgenceNbVehicules> findAgencesAvecNbVehicules() {
+        return agenceService.findAgencesAvecNbVehicules();
     }
 
     @Operation(summary = "Ajouter une agence")
@@ -112,4 +112,3 @@ public class AgenceController {
     }
 
 }
-

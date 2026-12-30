@@ -138,6 +138,11 @@ class ServicesTest {
         }
 
         @Test
+        void checkAgenceNulle() {
+            assertFalse(service.check(null, true));
+        }
+
+        @Test
         void createValide() {
             Agence a = agenceValide();
             when(agenceRepository.save(a)).thenReturn(a);
@@ -152,9 +157,48 @@ class ServicesTest {
         }
 
         @Test
+        void createInvalideLeveException() {
+            Agence a = agenceValide();
+            a.setNom("");
+            assertThrows(IllegalArgumentException.class, () -> service.create(a));
+            verify(agenceRepository, never()).save(any());
+        }
+
+        @Test
         void findByIdInexistant() {
             when(agenceRepository.findById(99L)).thenReturn(Optional.empty());
             assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void findAll() {
+            when(agenceRepository.findAll()).thenReturn(List.of(agenceValide()));
+            assertEquals(1, service.findAll().size());
+        }
+
+        @Test
+        void updateModifieLesChamps() {
+            Agence existante = agenceValide();
+            Agence source = agenceValide();
+            source.setNom("Nouveau nom");
+            when(agenceRepository.findById(1L)).thenReturn(Optional.of(existante));
+            when(agenceRepository.save(existante)).thenReturn(existante);
+            assertEquals("Nouveau nom", service.update(1L, source).getNom());
+        }
+
+        @Test
+        void updateInvalideLeveException() {
+            Agence source = agenceValide();
+            source.setVille("");
+            when(agenceRepository.findById(1L)).thenReturn(Optional.of(agenceValide()));
+            assertThrows(IllegalArgumentException.class, () -> service.update(1L, source));
+        }
+
+        @Test
+        void deleteByIdExistant() {
+            when(agenceRepository.existsById(1L)).thenReturn(true);
+            service.deleteById(1L);
+            verify(agenceRepository).deleteById(1L);
         }
 
         @Test
@@ -164,14 +208,39 @@ class ServicesTest {
         }
 
         @Test
+        void hasVehicules() {
+            Agence a = agenceValide();
+            a.addVehicule(new Vehicule());
+            when(agenceRepository.findById(1L)).thenReturn(Optional.of(a));
+            assertTrue(service.hasVehicules(1L));
+        }
+
+        @Test
         void ajouterEmployesNonSupporte() {
             Agence agence = agenceValide();
             assertThrows(UnsupportedOperationException.class,
                     () -> service.ajouterEmployes(1L, agence));
         }
-    }
 
-    // -------------------------------------------------------------- Vehicule
+        @Test
+        void findByAdresse() {
+            when(agenceRepository.findByAdresseContainingIgnoreCase("Bourguiba"))
+                    .thenReturn(List.of(agenceValide()));
+            assertEquals(1, service.findByAdresse("Bourguiba").size());
+        }
+
+        @Test
+        void findAgencesAvecNbVehicules() {
+            when(agenceRepository.findAgencesAvecNbVehicules()).thenReturn(List.of());
+            assertTrue(service.findAgencesAvecNbVehicules().isEmpty());
+        }
+
+        @Test
+        void checkEffectifNeFaitRien() {
+            assertDoesNotThrow(() -> service.checkEffectif());
+            verifyNoInteractions(agenceRepository);
+        }
+    }
 
     // -------------------------------------------------------------- Vehicule
     @Nested
@@ -628,6 +697,93 @@ class ServicesTest {
         void findAll() {
             when(repository.findAll()).thenReturn(List.of(new Paiement(), new Paiement()));
             assertEquals(2, service.findAll().size());
+        }
+    }
+    // ------------------------------------------------------------ Equipement
+    @Nested
+    @ExtendWith(MockitoExtension.class)
+    class EquipementServiceTests {
+
+        @Mock IEquipementRepository repository;
+        @InjectMocks EquipementServiceImpl service;
+
+        private Equipement equipementValide() {
+            Equipement e = new Equipement();
+            e.setLibelle("GPS");
+            return e;
+        }
+
+        @Test
+        void createValide() {
+            Equipement e = equipementValide();
+            when(repository.save(e)).thenReturn(e);
+            assertSame(e, service.create(e));
+        }
+
+        @Test
+        void createAvecIdLeveException() {
+            Equipement e = equipementValide();
+            e.setId(1L);
+            assertThrows(IllegalArgumentException.class, () -> service.create(e));
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        void createLibelleVideLeveException() {
+            Equipement e = equipementValide();
+            e.setLibelle("");
+            assertThrows(IllegalArgumentException.class, () -> service.create(e));
+        }
+
+        @Test
+        void findByIdInexistant() {
+            when(repository.findById(99L)).thenReturn(Optional.empty());
+            assertThrows(ResourceNotFoundException.class, () -> service.findById(99L));
+        }
+
+        @Test
+        void findAll() {
+            when(repository.findAll()).thenReturn(List.of(equipementValide()));
+            assertEquals(1, service.findAll().size());
+        }
+
+        @Test
+        void updateModifieLeLibelle() {
+            Equipement existant = equipementValide();
+            Equipement source = equipementValide();
+            source.setLibelle("Siège bébé");
+            when(repository.findById(1L)).thenReturn(Optional.of(existant));
+            when(repository.save(existant)).thenReturn(existant);
+            assertEquals("Siège bébé", service.update(1L, source).getLibelle());
+        }
+
+        @Test
+        void updateInvalideLeveException() {
+            Equipement source = equipementValide();
+            source.setLibelle("");
+            when(repository.findById(1L)).thenReturn(Optional.of(equipementValide()));
+            assertThrows(IllegalArgumentException.class, () -> service.update(1L, source));
+        }
+
+        @Test
+        void deleteByIdExistant() {
+            when(repository.existsById(1L)).thenReturn(true);
+            service.deleteById(1L);
+            verify(repository).deleteById(1L);
+        }
+
+        @Test
+        void deleteByIdInexistant() {
+            when(repository.existsById(99L)).thenReturn(false);
+            assertThrows(ResourceNotFoundException.class, () -> service.deleteById(99L));
+        }
+
+        @Test
+        void hasVehicules() {
+            Equipement e = equipementValide();
+            e.getVehicules().add(new Vehicule());
+            when(repository.findById(1L)).thenReturn(Optional.of(e));
+            assertTrue(service.hasVehicules(1L));
         }
     }
 }
